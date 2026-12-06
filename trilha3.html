@@ -160,8 +160,9 @@
   <section class="section-card">
     <span class="tag azul">EXPLORE COM AS MÃOS</span>
     <h2>🖐️ Arraste e confirme os 180°</h2>
-    <p class="lead">Arraste os vértices do triângulo abaixo. Não importa o formato: a soma dos três ângulos nunca sai de 180°. Ative a reta paralela para ver a demonstração acontecendo em movimento.</p>
+    <p class="lead">Arraste os vértices do triângulo abaixo. Não importa o formato: a soma dos três ângulos nunca sai de 180°. Ative a reta paralela para ver a demonstração acontecendo, ou clique em “Movimentar o triângulo sozinho” para ver a figura se mexer enquanto a soma continua 180°.</p>
       <label style="display:flex; gap:8px; align-items:center; font-weight:700; margin:6px 0;"><input type="checkbox" id="et3-paralela"> Mostrar a reta paralela e os ângulos alternos</label>
+      <button type="button" class="btn" id="et3-anim" aria-pressed="false" style="margin:6px 0 10px;">▶ Movimentar o triângulo sozinho</button>
     <div class="applet-card">
       <svg id="svgExploreT3" viewBox="0 0 320 280" width="100%" height="280"></svg>
       <div class="applet-readout">
@@ -565,6 +566,11 @@ function elT3(tag, attrs){ const e = document.createElementNS(SVGNS_T3, tag); fo
       t.textContent=arr[k]+'°'; svg.appendChild(t);
     });
     verts.forEach((p,i)=>{
+      const o=labels[i], bx2=(o.o1.x-p.x)/(Math.hypot(o.o1.x-p.x,o.o1.y-p.y)||1)+(o.o2.x-p.x)/(Math.hypot(o.o2.x-p.x,o.o2.y-p.y)||1), by2=(o.o1.y-p.y)/(Math.hypot(o.o1.x-p.x,o.o1.y-p.y)||1)+(o.o2.y-p.y)/(Math.hypot(o.o2.x-p.x,o.o2.y-p.y)||1), nb2=Math.hypot(bx2,by2)||1;
+      const lt=elT3('text',{x:p.x-22*bx2/nb2,y:p.y-22*by2/nb2,'font-size':15,fill:'#2E2452','text-anchor':'middle','font-weight':'800','dominant-baseline':'middle'});
+      lt.textContent='ABC'[i]; svg.appendChild(lt);
+    });
+    verts.forEach((p,i)=>{
       const c=elT3('circle',{cx:p.x,cy:p.y,r:9,fill:'#FF8A3D',stroke:'#2E2452','stroke-width':2,class:'handle'});
       c.addEventListener('pointerdown',(ev)=>startDrag(ev,i));
       svg.appendChild(c);
@@ -591,6 +597,21 @@ function elT3(tag, attrs){ const e = document.createElementNS(SVGNS_T3, tag); fo
     function up(){ window.removeEventListener('pointermove',move); window.removeEventListener('pointerup',up); }
     window.addEventListener('pointermove',move); window.addEventListener('pointerup',up);
   }
+  /* Movimento automático: o triângulo muda de forma sozinho, com a reta paralela ligada. */
+  const btnAnim=document.getElementById('et3-anim'); let animId=null;
+  function frameAnim(ms){
+    const s=ms/1000;
+    verts=[{x:70+30*Math.sin(s*0.7+1),y:215+15*Math.cos(s*0.6)},{x:250+25*Math.sin(s*0.45+2),y:215+15*Math.sin(s*0.9)},{x:160+80*Math.sin(s*0.55),y:80+22*Math.sin(s*0.8)}];
+    draw(); animId=requestAnimationFrame(frameAnim);
+  }
+  function pararAnim(){ if(animId){cancelAnimationFrame(animId);animId=null;} btnAnim.textContent='▶ Movimentar o triângulo sozinho'; btnAnim.setAttribute('aria-pressed','false'); }
+  btnAnim.addEventListener('click',()=>{
+    if(animId){ pararAnim(); return; }
+    document.getElementById('et3-paralela').checked=true;
+    btnAnim.textContent='⏸ Parar movimento'; btnAnim.setAttribute('aria-pressed','true');
+    animId=requestAnimationFrame(frameAnim);
+  });
+  svg.addEventListener('pointerdown',()=>{ if(animId) pararAnim(); });
   draw();
 })();
 
