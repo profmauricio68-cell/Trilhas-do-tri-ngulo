@@ -96,7 +96,7 @@
     </div>
     <div class="demo-box">
       <h3>📐 A demonstração (vale para todo triângulo)</h3>
-      <svg class="passo-figura" viewBox="0 0 320 170" role="img" aria-label="Triângulo ABC com reta r paralela a BC passando por A; os ângulos alternos internos são congruentes aos ângulos B e C.">
+      <svg class="passo-figura" id="demoAnimT3" viewBox="0 0 320 170" role="img" aria-label="Triângulo ABC com reta r paralela a BC passando por A; os ângulos alternos internos são congruentes aos ângulos B e C.">
         <line x1="10" y1="35" x2="310" y2="35" stroke="#2E2452" stroke-width="2" stroke-dasharray="6 4"/>
         <text x="300" y="26" font-size="13" fill="#2E2452" font-weight="700">r</text>
         <polygon points="130,35 40,150 280,150" fill="rgba(124,77,255,0.08)" stroke="#5B2EE0" stroke-width="3"/>
@@ -109,6 +109,8 @@
         <text x="24" y="164" font-size="14" font-weight="800" fill="#2E2452">B</text>
         <text x="286" y="164" font-size="14" font-weight="800" fill="#2E2452">C</text>
       </svg>
+      <p id="demoAnimLegT3" style="text-align:center; font-weight:800; margin:2px 0 4px;" aria-live="off"></p>
+      <p style="text-align:center; margin:0 0 8px;"><button type="button" class="btn" id="demoAnimBtnT3" aria-pressed="false" style="padding:6px 14px; font-size:.85rem;">⏸ Pausar movimento</button></p>
       <ol>
         <li>Pelo vértice <strong>A</strong>, trace a reta <strong>r</strong> paralela ao lado <strong>BC</strong>. (Pelo postulado das paralelas, essa reta existe e é única.)</li>
         <li>O lado AB é uma transversal às paralelas r e BC. Os ângulos <span style="color:#C2410C; font-weight:800;">laranja</span> são <strong>alternos internos</strong>, portanto congruentes: o ângulo laranja em A mede o mesmo que B̂.</li>
@@ -613,6 +615,54 @@ function elT3(tag, attrs){ const e = document.createElementNS(SVGNS_T3, tag); fo
   });
   svg.addEventListener('pointerdown',()=>{ if(animId) pararAnim(); });
   draw();
+})();
+
+/* ---------- Demonstração animada (Explorando): o triângulo muda de forma e a soma continua 180° ---------- */
+(function demoAnimT3(){
+  const svg=document.getElementById('demoAnimT3'), leg=document.getElementById('demoAnimLegT3'), btn=document.getElementById('demoAnimBtnT3');
+  if(!svg||!leg||!btn) return;
+  const NS='http://www.w3.org/2000/svg';
+  const sub=(p,q)=>[p[0]-q[0],p[1]-q[1]];
+  const ang=(u,v)=>Math.acos((u[0]*v[0]+u[1]*v[1])/Math.hypot(...u)/Math.hypot(...v))*180/Math.PI;
+  function arc(P,u,v,r){
+    const a1=Math.atan2(u[1],u[0]), a2=Math.atan2(v[1],v[0]); let d=a2-a1;
+    while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI;
+    const x1=P[0]+r*Math.cos(a1), y1=P[1]+r*Math.sin(a1), x2=P[0]+r*Math.cos(a1+d), y2=P[1]+r*Math.sin(a1+d);
+    return 'M'+P[0]+','+P[1]+' L'+x1+','+y1+' A'+r+','+r+' 0 0 '+(d>0?1:0)+' '+x2+','+y2+' Z';
+  }
+  function frame(s){
+    const A=[160+55*Math.sin(s*0.55),38+6*Math.sin(s*0.8)];
+    const B=[42+12*Math.sin(s*0.7+1),150+5*Math.cos(s*0.6)];
+    const C=[278+14*Math.sin(s*0.45+2),150+5*Math.sin(s*0.9)];
+    const dir=sub(C,B), L=Math.hypot(...dir), u=[dir[0]/L,dir[1]/L];
+    const R1=[A[0]-u[0]*400,A[1]-u[1]*400], R2=[A[0]+u[0]*400,A[1]+u[1]*400];
+    const b=Math.round(ang(sub(A,B),sub(C,B))), c=Math.round(ang(sub(A,C),sub(B,C))), a=180-b-c;
+    let h='<line x1="'+R1[0]+'" y1="'+R1[1]+'" x2="'+R2[0]+'" y2="'+R2[1]+'" stroke="#2E2452" stroke-width="2" stroke-dasharray="6 4"/>';
+    h+='<text x="302" y="'+(A[1]+(302-A[0])*u[1]/u[0]-8)+'" font-size="13" fill="#2E2452" font-weight="700">r</text>';
+    h+='<polygon points="'+[A,B,C].map(q=>q.join(',')).join(' ')+'" fill="rgba(124,77,255,0.08)" stroke="#5B2EE0" stroke-width="3"/>';
+    h+='<path d="'+arc(B,sub(C,B),sub(A,B),30)+'" fill="#C2410C" opacity=".75"/>';
+    h+='<path d="'+arc(C,sub(A,C),sub(B,C),30)+'" fill="#047857" opacity=".75"/>';
+    h+='<path d="'+arc(A,[-u[0],-u[1]],sub(B,A),30)+'" fill="#C2410C" opacity=".75"/>';
+    h+='<path d="'+arc(A,u,sub(C,A),30)+'" fill="#047857" opacity=".75"/>';
+    h+='<path d="'+arc(A,sub(B,A),sub(C,A),26)+'" fill="#5B2EE0" opacity=".55"/>';
+    h+='<text x="'+(A[0]-4)+'" y="'+(A[1]-11)+'" font-size="14" font-weight="800" fill="#2E2452">A</text>';
+    h+='<text x="'+(B[0]-16)+'" y="'+(B[1]+14)+'" font-size="14" font-weight="800" fill="#2E2452">B</text>';
+    h+='<text x="'+(C[0]+6)+'" y="'+(C[1]+14)+'" font-size="14" font-weight="800" fill="#2E2452">C</text>';
+    svg.innerHTML=h;
+    leg.innerHTML='<span style="color:#5B2EE0">Â '+a+'°</span> + <span style="color:#C2410C">B̂ '+b+'°</span> + <span style="color:#047857">Ĉ '+c+'°</span> = <span style="background:#FFD166;border-radius:8px;padding:0 8px">180°</span>';
+  }
+  let raf=null, t0=null, off=0, vis=true;
+  const reduz=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function loop(ms){ if(t0===null) t0=ms-off; off=ms-t0; frame(off/1000); raf=requestAnimationFrame(loop); }
+  function iniciar(){ if(raf) return; t0=null; raf=requestAnimationFrame(loop); btn.textContent='⏸ Pausar movimento'; btn.setAttribute('aria-pressed','false'); }
+  function parar(){ if(raf){cancelAnimationFrame(raf);raf=null;} btn.textContent='▶ Movimentar'; btn.setAttribute('aria-pressed','true'); }
+  btn.addEventListener('click',()=>{ raf?parar():iniciar(); });
+  frame(0);
+  if(reduz){ parar(); return; }
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(es=>{ vis=es[0].isIntersecting; if(!vis&&raf){cancelAnimationFrame(raf);raf=null;} else if(vis&&btn.getAttribute('aria-pressed')==='false'&&!raf){ t0=null; raf=requestAnimationFrame(loop);} }).observe(svg);
+  } else iniciar();
+  iniciar();
 })();
 
 document.getElementById('nt-test-t3').addEventListener('click', ()=>{
