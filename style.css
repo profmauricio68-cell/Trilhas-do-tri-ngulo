@@ -41,23 +41,34 @@ a{ color: inherit; text-decoration: none; }
 .site-header{
   position: sticky; top:0; z-index: 50;
   background: var(--branco);
-  border-bottom: 4px solid var(--amarelo);
+  border-bottom: 3px solid var(--amarelo);
   box-shadow: var(--sombra);
+  transition: transform .25s ease;
 }
+/* faixa recolhida enquanto o estudante rola a trilha; volta ao rolar para cima */
+.menu-reabrir{
+  position: fixed; top: 8px; left: 8px; z-index: 49;
+  display:none; align-items:center; gap:6px;
+  background: var(--roxo); color:#fff; border:0; border-radius:999px;
+  padding: 6px 14px; font: inherit; font-weight:800; font-size:.9rem;
+  box-shadow: var(--sombra); cursor:pointer;
+}
+@media (prefers-reduced-motion: reduce){ .site-header{ transition:none; } }
+
 .header-inner{
-  max-width: 1100px; margin:0 auto;
+  max-width: 1400px; margin:0 auto;
   display:flex; align-items:center; justify-content:space-between;
-  padding: 10px 20px; gap: 16px; flex-wrap: wrap;
+  padding: 6px 16px; gap: 10px 14px; flex-wrap: wrap;
 }
 .brand{
   display:flex; align-items:center; gap:10px;
-  font-size: 1.5rem; font-weight:800; color: var(--roxo-escuro);
+  font-size: 1.15rem; font-weight:800; color: var(--roxo-escuro); white-space:nowrap;
 }
-.brand .mascote{ width:46px; height:46px; }
+.brand .mascote{ width:34px; height:34px; }
 
-.main-nav{ display:flex; gap:8px; flex-wrap: wrap; }
+.main-nav{ display:flex; gap:4px; flex-wrap: wrap; }
 .main-nav a{
-  padding:8px 14px; border-radius: 999px; font-weight:700; font-size:0.95rem;
+  padding:5px 9px; border-radius: 999px; font-weight:700; font-size:0.86rem;
   color: var(--roxo-escuro); background: #F1ECFF; transition: all .15s ease;
   border: 2px solid transparent;
 }
@@ -68,8 +79,32 @@ a{ color: inherit; text-decoration: none; }
 .progresso-pill{
   display:flex; align-items:center; gap:8px;
   background: var(--creme); border:2px solid var(--amarelo);
-  padding: 6px 14px; border-radius: 999px; font-weight:800; font-size:0.9rem;
+  padding: 4px 10px; border-radius: 999px; font-weight:800; font-size:0.85rem; white-space:nowrap;
   color: var(--roxo-escuro);
+}
+
+/* telas estreitas: faixa no topo que recolhe ao rolar */
+@media (max-width: 899px){
+  .site-header.oculto{ transform: translateY(-110%); box-shadow:none; }
+  .site-header:focus-within{ transform:none; }
+  .menu-reabrir.visivel{ display:inline-flex; }
+}
+/* telas largas: navegação em barra lateral fixa, deixando a trilha com a altura toda */
+@media (min-width: 900px){
+  body{ padding-left: 176px; }
+  .site-header{
+    position: fixed; top:0; left:0; bottom:0; width:176px; overflow-y:auto;
+    border-bottom:0; border-right:3px solid var(--amarelo); transform:none;
+  }
+  .header-inner{
+    flex-direction:column; flex-wrap:nowrap; align-items:stretch; justify-content:flex-start;
+    max-width:none; padding: 16px 12px; gap: 14px;
+  }
+  .brand{ flex-direction:column; text-align:center; font-size:.95rem; line-height:1.2; white-space:normal; gap:6px; }
+  .brand .mascote{ width:48px; height:48px; }
+  .main-nav{ flex-direction:column; flex-wrap:nowrap; gap:6px; }
+  .main-nav a{ display:block; padding:8px 12px; font-size:.92rem; text-align:left; }
+  .progresso-pill{ justify-content:center; }
 }
 
 /* ---------- Layout helpers ---------- */

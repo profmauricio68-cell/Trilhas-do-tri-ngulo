@@ -240,7 +240,35 @@ function embaralharAlternativas(){
   });
 }
 
+
+/* Faixa de navegação: recolhe ao rolar para baixo e reaparece ao rolar para cima */
+function configurarFaixaRecolhivel(){
+  const faixa = document.querySelector('.site-header');
+  if(!faixa) return;
+  const botao = document.createElement('button');
+  botao.type = 'button'; botao.className = 'menu-reabrir';
+  botao.textContent = '☰ Menu'; botao.setAttribute('aria-label','Mostrar o menu de navegação');
+  document.body.appendChild(botao);
+  let ultimo = window.scrollY, ticking = false;
+  const mostrar = ()=>{ faixa.classList.remove('oculto'); botao.classList.remove('visivel'); };
+  const ocultar = ()=>{ faixa.classList.add('oculto'); botao.classList.add('visivel'); };
+  botao.addEventListener('click', mostrar);
+  window.addEventListener('scroll', ()=>{
+    if(ticking) return; ticking = true;
+    requestAnimationFrame(()=>{
+      const y = window.scrollY, dif = y - ultimo;
+      if(y < 80) mostrar();
+      else if(dif > 8) ocultar();
+      else if(dif < -8) mostrar();
+      if(Math.abs(dif) > 8) ultimo = y;
+      ticking = false;
+    });
+  }, {passive:true});
+  faixa.addEventListener('focusin', mostrar);
+}
+
 document.addEventListener('DOMContentLoaded', ()=>{
+  configurarFaixaRecolhivel();
   atualizarProgressoUI();
   embaralharAlternativas();
   melhorarAcessibilidade();
